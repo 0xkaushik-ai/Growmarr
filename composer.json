@@ -1,0 +1,13 @@
+{
+  "name": "growmarr/media",
+  "description": "Growmarr Media agency website and admin panel",
+  "type": "project",
+  "require": {
+    "php": "^8.1",
+    "phpmailer/phpmailer": "^6.9"
+  },
+  "config": {
+    "allow-plugins": {},
+    "sort-packages": true
+  }
+}

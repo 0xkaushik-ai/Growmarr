@@ -1,0 +1,5 @@
+.env
+/vendor/
+/public/uploads/portfolio/*
+!/public/uploads/portfolio/.gitkeep
+.DS_Store
