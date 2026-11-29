@@ -1,0 +1,9 @@
+.git
+.env
+vendor
+storage/*.sqlite*
+storage/logs/*
+storage/backups/*
+public/uploads/portfolio/*
+!public/uploads/portfolio/.gitkeep
+.DS_Store

@@ -1,0 +1,12 @@
+.env
+.env.*
+!.env.example
+vendor
+storage
+deploy
+Dockerfile
+docker-compose.yml
+.dockerignore
+public/uploads/portfolio/*
+*.sqlite
+*.sqlite-*

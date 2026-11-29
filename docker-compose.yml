@@ -1,0 +1,15 @@
+services:
+  web:
+    build: .
+    image: growmarr:latest
+    restart: unless-stopped
+    ports:
+      - "8080:80"            # put a TLS-terminating proxy (Caddy/nginx/Traefik) in front
+    env_file: .env           # APP_ENV=production, APP_URL=https://..., TRUST_PROXY=1, SMTP_*
+    volumes:
+      - growmarr-storage:/var/www/growmarr/storage
+      - growmarr-uploads:/var/www/growmarr/public/uploads/portfolio
+
+volumes:
+  growmarr-storage:
+  growmarr-uploads:

@@ -17,23 +17,28 @@ function checkbox_value(string $key): int
     return isset($_POST[$key]) && $_POST[$key] === '1' ? 1 : 0;
 }
 
+const MAX_UPLOAD_BYTES = 4 * 1024 * 1024; // Vercel rejects request bodies over 4.5 MB
+
 function save_portfolio_image(): ?string
 {
     $file = $_FILES['image'] ?? null;
     if (!is_array($file) || ($file['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_NO_FILE) {
         return null;
     }
+    if (in_array($file['error'] ?? null, [UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE], true)) {
+        throw new RuntimeException('Artwork must be 4 MB or smaller.');
+    }
     if (($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK || !is_uploaded_file($file['tmp_name'] ?? '')) {
         throw new RuntimeException('The artwork could not be uploaded. Please try another image.');
     }
-    if ((int) ($file['size'] ?? 0) > 5 * 1024 * 1024) {
-        throw new RuntimeException('Artwork must be 5 MB or smaller.');
+    if ((int) ($file['size'] ?? 0) > MAX_UPLOAD_BYTES) {
+        throw new RuntimeException('Artwork must be 4 MB or smaller.');
     }
 
     $finfo = new finfo(FILEINFO_MIME_TYPE);
     $mime = $finfo->file($file['tmp_name']);
-    $extensions = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp'];
-    if (!isset($extensions[$mime])) {
+    $allowed = ['image/jpeg', 'image/png', 'image/webp'];
+    if (!in_array($mime, $allowed, true)) {
         throw new RuntimeException('Use a JPG, PNG or WebP image.');
     }
 
@@ -42,22 +47,31 @@ function save_portfolio_image(): ?string
         throw new RuntimeException('The image could not be read or its dimensions are too large.');
     }
 
-    $filename = bin2hex(random_bytes(20)) . '.' . $extensions[$mime];
-    $destination = dirname(__DIR__) . '/uploads/portfolio/' . $filename;
-    if (!move_uploaded_file($file['tmp_name'], $destination)) {
-        throw new RuntimeException('The artwork could not be stored. Check upload directory permissions.');
+    $bytes = file_get_contents($file['tmp_name']);
+    if ($bytes === false) {
+        throw new RuntimeException('The artwork could not be read. Please try again.');
     }
-    return '/uploads/portfolio/' . $filename;
+
+    return media_store($bytes, $mime, (int) $imageInfo[0], (int) $imageInfo[1]);
 }
 
 function remove_portfolio_image(?string $path): void
 {
-    if (!$path || !preg_match('#^/uploads/portfolio/[a-f0-9]{40}\.(jpg|png|webp)$#', $path)) {
-        return;
-    }
-    $fullPath = dirname(__DIR__) . $path;
-    if (is_file($fullPath) && !unlink($fullPath)) {
-        error_log('Growmarr could not remove an outdated portfolio image.');
+    try {
+        $mediaId = media_id_from_url($path);
+        if ($mediaId !== null) {
+            media_delete($mediaId);
+            return;
+        }
+        // Images uploaded to disk by earlier versions of the site.
+        if ($path && preg_match('#^/uploads/portfolio/[a-f0-9]{40}\.(jpg|png|webp)$#', $path)) {
+            $fullPath = dirname(__DIR__) . $path;
+            if (is_file($fullPath)) {
+                unlink($fullPath);
+            }
+        }
+    } catch (Throwable $exception) {
+        error_log('Growmarr could not remove an outdated portfolio image (' . $exception->getMessage() . ').');
     }
 }
 
@@ -169,6 +183,13 @@ try {
             $statement = $pdo->prepare('UPDATE inquiries SET status=:status WHERE id=:id');
             $statement->execute(['status' => $status, 'id' => $id]);
             flash('success', 'Inquiry status updated.');
+            break;
+
+        case 'delete_inquiry':
+            $id = positive_id($_POST['id'] ?? null);
+            $statement = $pdo->prepare('DELETE FROM inquiries WHERE id=:id');
+            $statement->execute(['id' => $id]);
+            flash('success', 'Inquiry deleted.');
             break;
 
         case 'change_password':

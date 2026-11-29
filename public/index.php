@@ -14,8 +14,8 @@ try {
     $projects = $pdo->query('SELECT id, title, category, description, image_path, is_demo FROM portfolio WHERE is_published = 1 ORDER BY created_at DESC, id DESC')->fetchAll();
     $testimonials = $pdo->query('SELECT client_name, role, company, quote FROM testimonials WHERE is_published = 1 ORDER BY created_at DESC')->fetchAll();
 } catch (Throwable $exception) {
-    error_log('Growmarr public content could not be loaded (' . get_class($exception) . ').');
-    $siteWarning = 'Website content is in preview mode. Complete the database setup in README.md to enable portfolio and admin-managed content.';
+    error_log('Growmarr public content could not be loaded (' . get_class($exception) . ': ' . $exception->getMessage() . ').');
+    $siteWarning = is_production() ? null : 'Website content is in preview mode. Make sure the storage/ directory is writable (see README.md) to enable portfolio and admin-managed content.';
     $services = [
         ['name' => 'Social Media Marketing', 'description' => 'Build a distinctive social presence with thoughtful strategy, consistent content and community-first management.', 'icon' => 'social'],
         ['name' => 'Performance Marketing & Paid Ads', 'description' => 'Reach the right people with carefully structured campaigns, clear reporting and ongoing creative testing.', 'icon' => 'target'],
@@ -24,7 +24,7 @@ try {
     ];
 }
 
-$baseUrl = rtrim(getenv('APP_URL') ?: 'http://localhost:8000', '/');
+$baseUrl = app_url();
 $categories = array_values(array_unique(array_filter(array_column($projects, 'category'))));
 $iconMarkup = [
     'social' => '<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="7" y="7" width="34" height="34" rx="11"/><circle cx="24" cy="24" r="8"/><circle cx="35" cy="13" r="2" class="fill-icon"/></svg>',
@@ -256,6 +256,7 @@ $iconMarkup = [
             </div>
             <form class="contact-form reveal" id="contact-form" action="/contact.php" method="post" novalidate>
                 <input type="hidden" name="csrf_token" value="<?= h(csrf_token()) ?>">
+                <div class="hp-field" aria-hidden="true"><label>Leave this field empty<input name="website" tabindex="-1" autocomplete="off"></label></div>
                 <div class="form-heading"><span>LET'S START WITH A HELLO</span><span aria-hidden="true">✳</span></div>
                 <div class="form-row">
                     <label>Your name <span>*</span><input name="name" autocomplete="name" maxlength="120" required></label>

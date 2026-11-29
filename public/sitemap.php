@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 require dirname(__DIR__) . '/app/bootstrap.php';
 
-$base = rtrim(getenv('APP_URL') ?: 'http://localhost:8000', '/');
+$base = app_url();
 header('Content-Type: application/xml; charset=UTF-8');
 echo '<?xml version="1.0" encoding="UTF-8"?>';
 ?>
