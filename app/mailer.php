@@ -3,9 +3,9 @@ declare(strict_types=1);
 
 function send_inquiry_notification(array $inquiry): bool
 {
-    $host = getenv('SMTP_HOST') ?: '';
-    $username = getenv('SMTP_USERNAME') ?: '';
-    $password = getenv('SMTP_PASSWORD') ?: '';
+    $host = env('SMTP_HOST');
+    $username = env('SMTP_USERNAME');
+    $password = env('SMTP_PASSWORD');
 
     if ($host === '' || $username === '' || $password === '') {
         return false;
@@ -22,11 +22,20 @@ function send_inquiry_notification(array $inquiry): bool
         $mail->SMTPAuth = true;
         $mail->Username = $username;
         $mail->Password = $password;
-        $mail->Port = (int) (getenv('SMTP_PORT') ?: '587');
-        $mail->SMTPSecure = \PHPMailer\PHPMailer\PHPMailer::ENCRYPTION_STARTTLS;
+        $mail->Port = (int) env('SMTP_PORT', '587');
+        $mail->Timeout = 10;
+        $encryption = strtolower(env('SMTP_ENCRYPTION', 'tls'));
+        if ($encryption === 'ssl' || $encryption === 'smtps') {
+            $mail->SMTPSecure = \PHPMailer\PHPMailer\PHPMailer::ENCRYPTION_SMTPS;
+        } elseif ($encryption === 'none') {
+            $mail->SMTPSecure = '';
+            $mail->SMTPAutoTLS = false;
+        } else {
+            $mail->SMTPSecure = \PHPMailer\PHPMailer\PHPMailer::ENCRYPTION_STARTTLS;
+        }
         $mail->CharSet = 'UTF-8';
-        $mail->setFrom('growmarr17@gmail.com', 'Vanshaheer');
-        $mail->addAddress($username, 'Growmarr Media');
+        $mail->setFrom(env('MAIL_FROM_ADDRESS', $username), env('MAIL_FROM_NAME', 'Growmarr Media Website'));
+        $mail->addAddress(env('MAIL_TO_ADDRESS', $username), 'Growmarr Media');
         $mail->addReplyTo($inquiry['email'], $inquiry['name']);
         $mail->isHTML(true);
         $mail->Subject = 'New website inquiry for Growmarr Media';
@@ -42,7 +51,8 @@ function send_inquiry_notification(array $inquiry): bool
         $mail->send();
         return true;
     } catch (Throwable $exception) {
-        error_log('Growmarr SMTP delivery failed (' . get_class($exception) . ').');
+        $detail = isset($mail) && $mail->ErrorInfo !== '' ? $mail->ErrorInfo : $exception->getMessage();
+        error_log('Growmarr SMTP delivery failed (' . get_class($exception) . ': ' . $detail . ').');
         return false;
     }
 }

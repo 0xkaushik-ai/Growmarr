@@ -61,25 +61,25 @@ try {
    fwrite(STDOUT, "Admin account {$action} for {$email}.\n");
    fwrite(STDOUT, "Generated password (shown once; save it now): {$password}\n");
 } catch (PDOException $exception) {
-   if (isset($pdo) && $pdo instanceof PDO && $pdo->inTransaction()) {
+   if (isset($pdo) && $pdo->inTransaction()) {
        $pdo->rollBack();
    }
    $sqlState = (string) ($exception->errorInfo[0] ?? $exception->getCode());
    $driverCode = (string) ($exception->errorInfo[1] ?? 'unknown');
    error_log(sprintf('Growmarr admin setup database failure (SQLSTATE %s, driver %s).', $sqlState, $driverCode));
-   fwrite(STDERR, "Admin setup failed. Check the local database credentials and imported schema.\n");
+   fwrite(STDERR, "Admin setup failed. Check the database settings (storage/ writable, or TURSO_* variables).\n");
    exit(1);
 } catch (RuntimeException $exception) {
-   if (isset($pdo) && $pdo instanceof PDO && $pdo->inTransaction()) {
+   if (isset($pdo) && $pdo->inTransaction()) {
        $pdo->rollBack();
    }
    fwrite(STDERR, $exception->getMessage() . "\n");
    exit(1);
 } catch (Throwable $exception) {
-   if (isset($pdo) && $pdo instanceof PDO && $pdo->inTransaction()) {
+   if (isset($pdo) && $pdo->inTransaction()) {
        $pdo->rollBack();
     }
    error_log('Growmarr admin setup failed (' . get_class($exception) . ').');
-   fwrite(STDERR, "Admin setup failed. Check the local database credentials and imported schema.\n");
+   fwrite(STDERR, "Admin setup failed. Check the database settings (storage/ writable, or TURSO_* variables).\n");
     exit(1);
 }

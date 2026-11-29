@@ -1,0 +1,11 @@
+# Fallback for hosts where the document root cannot be pointed at public/.
+# Everything is served from public/; .env, storage/, app/, vendor/ etc. stay unreachable.
+# Prefer setting the document root to public/ — this file is then never read.
+Options -Indexes
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>
+<IfModule !mod_rewrite.c>
+  Require all denied
+</IfModule>

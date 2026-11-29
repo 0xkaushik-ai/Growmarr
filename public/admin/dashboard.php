@@ -18,7 +18,7 @@ try {
 } catch (Throwable $exception) {
     error_log('Growmarr admin dashboard could not load (' . get_class($exception) . ').');
     http_response_code(503);
-    exit('The dashboard is unavailable. Check your database connection and imported schema.');
+    exit('The dashboard is temporarily unavailable. Check the application log in storage/logs/.');
 }
 
 $editType = (string) ($_GET['edit'] ?? '');
@@ -60,13 +60,13 @@ admin_header('Admin dashboard');
                 <td><strong><?= h($inquiry['name']) ?></strong><a href="mailto:<?= h($inquiry['email']) ?>"><?= h($inquiry['email']) ?></a><?php if ($inquiry['phone']): ?><a href="tel:<?= h($inquiry['phone']) ?>"><?= h($inquiry['phone']) ?></a><?php endif; ?><?php if ($inquiry['business_name']): ?><span><?= h($inquiry['business_name']) ?></span><?php endif; ?></td>
                 <td><?= h($inquiry['service_interested'] ?: 'Not specified') ?><small><?= h($inquiry['budget'] ?: '') ?></small></td>
                 <td class="inquiry-message"><?= nl2br(h($inquiry['message'])) ?></td>
-                <td><?= h(date('M j, Y', strtotime($inquiry['created_at']))) ?></td>
+                <td><?= h(format_db_date($inquiry['created_at'])) ?></td>
                 <td><form action="/admin/action.php" method="post" class="inline-form">
                     <input type="hidden" name="csrf_token" value="<?= h(csrf_token()) ?>"><input type="hidden" name="action" value="update_inquiry"><input type="hidden" name="id" value="<?= (int) $inquiry['id'] ?>">
                     <select name="status" aria-label="Status for inquiry from <?= h($inquiry['name']) ?>">
                         <?php foreach (['new' => 'New', 'contacted' => 'Contacted', 'qualified' => 'Qualified', 'closed' => 'Closed'] as $value => $label): ?><option value="<?= h($value) ?>" <?= $inquiry['status'] === $value ? 'selected' : '' ?>><?= h($label) ?></option><?php endforeach; ?>
                     </select><button class="small-button" type="submit">Save</button>
-                </form></td>
+                </form><form action="/admin/action.php" method="post" class="inline-form" data-confirm="Permanently delete this inquiry from <?= h($inquiry['name']) ?>?"><input type="hidden" name="csrf_token" value="<?= h(csrf_token()) ?>"><input type="hidden" name="action" value="delete_inquiry"><input type="hidden" name="id" value="<?= (int) $inquiry['id'] ?>"><button class="small-button button-danger" type="submit">Delete</button></form></td>
             </tr>
         <?php endforeach; ?>
         </tbody></table></div>
@@ -103,7 +103,7 @@ admin_header('Admin dashboard');
             <label>Project title<input name="title" maxlength="180" required value="<?= h($editType === 'project' ? ($editItem['title'] ?? '') : '') ?>"></label>
             <label>Category<input name="category" maxlength="100" required placeholder="e.g. Branding" value="<?= h($editType === 'project' ? ($editItem['category'] ?? '') : '') ?>"></label>
             <label>Description<textarea name="description" rows="4" maxlength="5000" required><?= h($editType === 'project' ? ($editItem['description'] ?? '') : '') ?></textarea></label>
-            <label>Artwork image (JPG, PNG or WebP; max 5 MB)<input name="image" type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"></label>
+            <label>Artwork image (JPG, PNG or WebP; max 4 MB)<input name="image" type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"></label>
             <?php if ($editType === 'project' && $editItem && $editItem['image_path']): ?><p class="current-image">Current image: <a href="<?= h($editItem['image_path']) ?>" target="_blank" rel="noopener noreferrer">View artwork ↗</a></p><?php endif; ?>
             <label class="checkbox-label"><input type="checkbox" name="is_demo" value="1" <?= !($editType === 'project' && $editItem) || (int) $editItem['is_demo'] ? 'checked' : '' ?>> Clearly label this as a sample/demo concept</label>
             <label class="checkbox-label"><input type="checkbox" name="is_published" value="1" <?= $editType === 'project' && $editItem && (int) $editItem['is_published'] ? 'checked' : '' ?>> Publish on the website</label>
@@ -144,11 +144,4 @@ admin_header('Admin dashboard');
         <button class="admin-button" type="submit">Update password <span aria-hidden="true">↗</span></button>
     </form>
 </section>
-<script>
-document.querySelectorAll('form[data-confirm]').forEach((form) => {
-    form.addEventListener('submit', (event) => {
-        if (!window.confirm(form.dataset.confirm)) event.preventDefault();
-    });
-});
-</script>
 <?php admin_footer(); ?>

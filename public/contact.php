@@ -21,6 +21,15 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 
 try {
     verify_csrf($_POST['csrf_token'] ?? null);
+
+    // Honeypot: real visitors never see or fill this field; bots usually do.
+    if (trim((string) ($_POST['website'] ?? '')) !== '') {
+        respond(200, ['ok' => true, 'message' => 'Thanks — your note is safely with us. We’ll be in touch soon.']);
+    }
+    if (!rate_limit_hit('contact-form', 5, 3600)) {
+        respond(429, ['ok' => false, 'message' => 'You have sent several messages recently. Please try again later or reach us on WhatsApp.']);
+    }
+
     $name = safe_text((string) ($_POST['name'] ?? ''), 120);
     $email = trim((string) ($_POST['email'] ?? ''));
     $phone = trim((string) ($_POST['phone'] ?? ''));
@@ -52,7 +61,9 @@ try {
     );
     $statement->execute($inquiry);
 
-    if (send_inquiry_notification($inquiry)) {
+    if (send_inquiry_notification($inquiry) || is_production()) {
+        // In production the visitor gets the same message either way; a failed
+        // email alert is logged and the inquiry is still in the dashboard.
         respond(200, ['ok' => true, 'message' => 'Thanks — your note is safely with us. We’ll be in touch soon.']);
     }
 

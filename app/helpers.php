@@ -28,11 +28,30 @@ function redirect(string $location): never
     exit;
 }
 
+const ADMIN_IDLE_TIMEOUT = 7200; // seconds of inactivity before re-login is required
+
+function no_store_headers(): void
+{
+    header('Cache-Control: no-store, no-cache, must-revalidate, private');
+    header('Pragma: no-cache');
+    header('X-Robots-Tag: noindex, nofollow');
+}
+
 function require_admin(): void
 {
+    no_store_headers();
     if (!isset($_SESSION['admin_id'])) {
         redirect('/admin/login.php');
     }
+
+    $lastSeen = (int) ($_SESSION['admin_last_seen'] ?? 0);
+    if ($lastSeen > 0 && time() - $lastSeen > ADMIN_IDLE_TIMEOUT) {
+        $_SESSION = [];
+        session_regenerate_id(true);
+        flash('error', 'You were signed out after a period of inactivity.');
+        redirect('/admin/login.php');
+    }
+    $_SESSION['admin_last_seen'] = time();
 }
 
 function flash(string $key, ?string $value = null): ?string
@@ -66,7 +85,9 @@ function admin_header(string $title): void
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <title><?= h($title) ?> | Growmarr Media</title>
+        <meta name="robots" content="noindex, nofollow">
         <link rel="stylesheet" href="/assets/css/admin.css">
+        <script src="/assets/js/admin.js" defer></script>
     </head>
     <body>
     <header class="admin-topbar">
