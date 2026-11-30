@@ -39,7 +39,7 @@ if (isset($routes[$path])) {
 }
 
 // Static files: only from public/assets plus a few root files, never PHP.
-$static = ['/favicon.svg' => true, '/robots.txt' => true];
+$static = ['/robots.txt' => true];
 $types = [
     'css' => 'text/css; charset=UTF-8', 'js' => 'application/javascript; charset=UTF-8',
     'svg' => 'image/svg+xml', 'png' => 'image/png', 'jpg' => 'image/jpeg', 'jpeg' => 'image/jpeg',
