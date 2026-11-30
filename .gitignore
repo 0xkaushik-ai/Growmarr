@@ -3,3 +3,6 @@
 /public/uploads/portfolio/*
 !/public/uploads/portfolio/.gitkeep
 .DS_Store
+.vercel
+.env*
+!.env.example
