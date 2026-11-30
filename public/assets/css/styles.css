@@ -33,9 +33,8 @@ img { display: block; max-width: 100%; }
 .site-header.is-scrolled { border-color: var(--line); box-shadow: 0 8px 26px rgba(0, 0, 0, .12); }
 .nav-shell { width: min(1360px, calc(100% - 72px)); height: 82px; margin-inline: auto; display: flex; align-items: center; justify-content: space-between; }
 .brand { display: inline-flex; gap: 11px; align-items: center; }
-.brand-mark { width: 31px; height: 31px; display: inline-flex; align-items: end; gap: 3px; padding: 6px; background: var(--lime); border-radius: 10px 10px 10px 3px; transform: rotate(-8deg); }
-.brand-mark span { width: 4px; background: var(--ink); border-radius: 4px; transform: skew(-18deg); }
-.brand-mark span:first-child { height: 9px; }.brand-mark span:nth-child(2) { height: 15px; }.brand-mark span:last-child { height: 11px; }
+.brand-logo { width: 48px; height: 48px; flex: none; border-radius: 50%; }
+.footer-brand .brand-logo { width: 64px; height: 64px; }
 .brand-type { color: var(--white); font-family: var(--font-display); font-size: 19px; font-weight: 700; letter-spacing: -.9px; }
 .brand-type > span { color: var(--lime); font-weight: 400; }
 .primary-nav { display: flex; align-items: center; gap: 34px; }

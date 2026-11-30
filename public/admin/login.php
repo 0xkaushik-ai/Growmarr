@@ -65,7 +65,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow"><title>Admin login | Growmarr Media</title><link rel="stylesheet" href="/assets/css/admin.css"></head>
 <body class="login-page">
 <main class="login-card">
-    <a class="admin-brand" href="/">GROWMARR <span>MEDIA</span></a>
+    <a class="admin-brand" href="/"><img class="admin-logo" src="/assets/images/logo-128.webp" width="34" height="34" alt="">GROWMARR <span>MEDIA</span></a>
     <p class="login-eyebrow">PRIVATE ADMIN AREA</p>
     <h1>Welcome back.</h1>
     <p>Sign in to manage your website content and inquiries.</p>

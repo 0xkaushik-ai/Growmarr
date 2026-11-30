@@ -46,8 +46,14 @@ $iconMarkup = [
     <meta property="og:title" content="Growmarr Media — Grow Beyond Limits">
     <meta property="og:description" content="Creative thinking. Clear strategy. Digital growth built around your business.">
     <meta property="og:url" content="<?= h($baseUrl) ?>/">
+    <meta property="og:image" content="<?= h($baseUrl) ?>/assets/images/og-image.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
     <link rel="canonical" href="<?= h($baseUrl) ?>/">
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="icon" href="/assets/images/favicon-32.png" type="image/png" sizes="32x32">
+    <link rel="icon" href="/assets/images/logo-192.png" type="image/png" sizes="192x192">
+    <link rel="apple-touch-icon" href="/assets/images/apple-touch-icon.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -62,7 +68,7 @@ $iconMarkup = [
 <header class="site-header" id="top">
     <div class="nav-shell">
         <a class="brand" href="#top" aria-label="Growmarr Media home">
-            <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span>
+            <img class="brand-logo" src="/assets/images/logo-128.webp" width="48" height="48" alt="" decoding="async">
             <span class="brand-type">growmarr<span>media</span></span>
         </a>
         <button class="menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="primary-nav">
@@ -294,7 +300,7 @@ $iconMarkup = [
 
 <footer class="site-footer">
     <div class="section-wrap footer-main">
-        <div class="footer-brand"><a class="brand" href="#top"><span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span><span class="brand-type">growmarr<span>media</span></span></a><p>Grow beyond limits.<br>Growmarr Media — creative growth, with heart.</p></div>
+        <div class="footer-brand"><a class="brand" href="#top"><img class="brand-logo" src="/assets/images/logo-128.webp" width="48" height="48" alt="" decoding="async"><span class="brand-type">growmarr<span>media</span></span></a><p>Grow beyond limits.<br>Growmarr Media — creative growth, with heart.</p></div>
         <div class="footer-col"><h2>Explore</h2><a href="#about">About</a><a href="#services">Services</a><a href="#work">Our work</a><a href="#process">Our process</a><a href="#faq">FAQs</a></div>
         <div class="footer-col"><h2>Say hello</h2><a href="mailto:growmarr17@gmail.com">Email us</a><a href="https://wa.me/919262666180" target="_blank" rel="noopener noreferrer">WhatsApp</a><a href="https://www.instagram.com/growmarr_media/" target="_blank" rel="noopener noreferrer">Instagram ↗</a></div>
         <div class="footer-orbit" aria-hidden="true"><span>G</span><i>✳</i></div>

@@ -91,7 +91,7 @@ function admin_header(string $title): void
     </head>
     <body>
     <header class="admin-topbar">
-        <a class="admin-brand" href="/admin/dashboard.php">GROWMARR <span>MEDIA</span></a>
+        <a class="admin-brand" href="/admin/dashboard.php"><img class="admin-logo" src="/assets/images/logo-128.webp" width="34" height="34" alt="">GROWMARR <span>MEDIA</span></a>
         <nav aria-label="Admin navigation">
             <a href="/admin/dashboard.php">Dashboard</a>
             <form action="/admin/logout.php" method="post">
